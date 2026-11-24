@@ -1,0 +1,21 @@
+index,filename,type,stacked_file,raw_stars,treated_stars,recovery_gain
+1,WhatsApp Image 2026-11-16 at 3.27.06 PM (1).jpeg,Original Photograph,image_01_original_stacked.png,2,14,12
+2,WhatsApp Image 2026-11-16 at 3.27.06 PM (2).jpeg,Original Photograph,image_02_original_stacked.png,2,17,15
+3,WhatsApp Image 2026-11-16 at 3.27.07 PM (1).jpeg,Original Photograph,image_03_original_stacked.png,0,26,26
+4,WhatsApp Image 2026-11-16 at 3.27.07 PM (3).jpeg,Original Photograph,image_04_original_stacked.png,0,139,139
+5,WhatsApp Image 2026-11-16 at 3.27.07 PM (4).jpeg,Original Photograph,image_05_original_stacked.png,1,121,120
+6,WhatsApp Image 2026-11-16 at 3.27.07 PM.jpeg,Original Photograph,image_06_original_stacked.png,0,46,46
+7,lp_frame_vid01_f00036.jpeg,Video Frame,image_07_video_stacked.png,0,0,0
+8,lp_frame_vid03_f00036.jpeg,Video Frame,image_08_video_stacked.png,0,2,2
+9,lp_frame_vid03_f00300.jpeg,Video Frame,image_09_video_stacked.png,0,14,14
+10,lp_frame_vid03_f00500.jpeg,Video Frame,image_10_video_stacked.png,0,2,2
+11,lp_frame_vid03_f00748.jpeg,Video Frame,image_11_video_stacked.png,0,148,148
+12,lp_frame_vid03_f01028.jpeg,Video Frame,image_12_video_stacked.png,0,3,3
+13,lp_frame_vid03_f01244.jpeg,Video Frame,image_13_video_stacked.png,0,5,5
+14,lp_frame_vid04_f00200.jpeg,Video Frame,image_14_video_stacked.png,0,2,2
+15,lp_frame_vid04_f00400.jpeg,Video Frame,image_15_video_stacked.png,0,5,5
+16,lp_frame_vid04_f00640.jpeg,Video Frame,image_16_video_stacked.png,0,8,8
+17,lp_frame_vid04_f00892.jpeg,Video Frame,image_17_video_stacked.png,0,7,7
+18,lp_frame_vid04_f01192.jpeg,Video Frame,image_18_video_stacked.png,0,75,75
+19,lp_frame_vid04_f01412.jpeg,Video Frame,image_19_video_stacked.png,0,44,44
+20,lp_frame_vid04_f01612.jpeg,Video Frame,image_20_video_stacked.png,1,18,17

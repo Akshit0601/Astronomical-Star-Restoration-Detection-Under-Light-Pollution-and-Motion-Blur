@@ -1,0 +1,21 @@
+filename,raw_mean,raw_gradient,bg_mean,treated_mean,treated_gradient,raw_stars,raw_zenith_stars,raw_horizon_stars,treated_stars,treated_zenith_stars,treated_horizon_stars,recovery_gain,image_index,image_type
+WhatsApp Image 2026-11-16 at 3.27.06 PM (1).jpeg,37.15,25.3,36.53,21.31,-0.57,2,1,1,14,6,8,12,1,Original Photograph
+WhatsApp Image 2026-11-16 at 3.27.06 PM (2).jpeg,42.79,31.34,37.28,25.01,-0.23,2,1,1,17,9,8,15,2,Original Photograph
+WhatsApp Image 2026-11-16 at 3.27.07 PM (1).jpeg,20.89,11.95,18.5,22.13,1.38,0,0,0,26,13,13,26,3,Original Photograph
+WhatsApp Image 2026-11-16 at 3.27.07 PM (3).jpeg,66.29,13.23,65.53,21.96,3.07,0,0,0,139,55,84,139,4,Original Photograph
+WhatsApp Image 2026-11-16 at 3.27.07 PM (4).jpeg,52.35,95.97,46.68,24.69,8.09,1,1,0,121,18,103,120,5,Original Photograph
+WhatsApp Image 2026-11-16 at 3.27.07 PM.jpeg,67.29,64.36,65.2,22.04,-1.52,0,0,0,46,38,8,46,6,Original Photograph
+lp_frame_vid01_f00036.jpeg,44.23,49.08,40.38,22.78,-0.02,0,0,0,0,0,0,0,7,Video Frame
+lp_frame_vid03_f00036.jpeg,40.12,44.07,36.41,22.19,-0.36,0,0,0,2,1,1,2,8,Video Frame
+lp_frame_vid03_f00300.jpeg,42.61,46.64,38.32,23.0,0.18,0,0,0,14,9,5,14,9,Video Frame
+lp_frame_vid03_f00500.jpeg,51.91,61.38,46.88,22.81,-0.2,0,0,0,2,1,1,2,10,Video Frame
+lp_frame_vid03_f00748.jpeg,49.56,58.43,43.7,24.1,1.11,0,0,0,148,56,92,148,11,Video Frame
+lp_frame_vid03_f01028.jpeg,42.44,50.08,38.17,22.39,0.12,0,0,0,3,0,3,3,12,Video Frame
+lp_frame_vid03_f01244.jpeg,44.7,50.97,40.43,22.88,0.17,0,0,0,5,0,5,5,13,Video Frame
+lp_frame_vid04_f00200.jpeg,53.01,63.13,48.53,22.3,-0.71,0,0,0,2,2,0,2,14,Video Frame
+lp_frame_vid04_f00400.jpeg,44.87,51.53,40.8,22.88,-0.04,0,0,0,5,5,0,5,15,Video Frame
+lp_frame_vid04_f00640.jpeg,40.65,45.12,36.82,22.32,-0.23,0,0,0,8,4,4,8,16,Video Frame
+lp_frame_vid04_f00892.jpeg,40.23,44.89,36.34,22.45,-0.29,0,0,0,7,5,2,7,17,Video Frame
+lp_frame_vid04_f01192.jpeg,49.84,51.26,43.97,24.42,3.39,0,0,0,75,4,71,75,18,Video Frame
+lp_frame_vid04_f01412.jpeg,50.49,56.28,44.86,23.51,1.38,0,0,0,44,3,41,44,19,Video Frame
+lp_frame_vid04_f01612.jpeg,56.32,51.38,51.53,22.52,-0.33,1,0,1,18,2,16,17,20,Video Frame
