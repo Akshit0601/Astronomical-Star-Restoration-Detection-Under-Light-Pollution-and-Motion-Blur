@@ -200,6 +200,8 @@ def run_pipeline(data_dir="data", results_dir="results", total_images=20, kernel
     # 1. Curate exactly 20 diverse images:
     # All 6 original real photographs + 14 video frames across videos
     photos = sorted(glob.glob(os.path.join(data_dir, "WhatsApp Image*.jpeg")))
+    if not photos:
+        photos = sorted(glob.glob(os.path.join("raw_data", "WhatsApp Image*.jpeg"))) or sorted(glob.glob(os.path.join(data_dir, "raw_data", "WhatsApp Image*.jpeg")))
     vid_frames = sorted(glob.glob(os.path.join(data_dir, "lp_frame_*.jpeg")))
     
     selected_images = []

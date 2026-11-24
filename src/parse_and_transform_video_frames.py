@@ -79,6 +79,8 @@ def compute_metrics(im_bgr):
 def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85):
     video_files = sorted(glob.glob(os.path.join(data_dir, "*.mp4")))
     if not video_files:
+        video_files = sorted(glob.glob(os.path.join("raw_data", "*.mp4"))) or sorted(glob.glob(os.path.join(data_dir, "raw_data", "*.mp4")))
+    if not video_files:
         print(f"No .mp4 video files found in {data_dir}!")
         return
 

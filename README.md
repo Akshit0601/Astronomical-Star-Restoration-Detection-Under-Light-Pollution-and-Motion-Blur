@@ -192,11 +192,12 @@ The pipeline was evaluated across **20 representative captures**:
 ```
 ece_253/
 ├── README.md                                  # This documentation
-├── data/                                      # Clean dataset directory
+├── raw_data/                                  # Raw source captures
 │   ├── WhatsApp Image*.jpeg                   # 6 real smartphone night photographs
-│   ├── lp_frame_vid*.jpeg                     # 641 light-polluted video frames
-│   ├── light_polluted_dataset_metadata.csv    # Dataset metadata
 │   └── *.mp4                                  # 4 source video captures
+├── data/                                      # Clean dataset directory
+│   ├── lp_frame_vid*.jpeg                     # 641 light-polluted video frames
+│   └── light_polluted_dataset_metadata.csv    # Dataset metadata
 ├── doc/
 │   └── ECE_253_PROJECT_v2.pdf                 # Project specification & guidelines
 ├── results/
