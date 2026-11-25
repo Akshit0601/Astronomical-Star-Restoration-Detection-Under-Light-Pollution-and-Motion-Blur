@@ -248,3 +248,128 @@ Outputs are automatically saved into:
 - CSV Metrics: `results/final_benchmark_summary.csv`
 - Diagnostic Overview Plot: `results/final_star_detection_benchmark.png`
 - Summary Markdown Report: `results/FINAL_PIPELINE_REPORT.md`
+
+### 3. Building the U-Net Training Set (Clean Targets + Randomized Light Pollution)
+The learning-based method trains on `(input, target)` patch pairs:
+
+- **target**: the **clean video frame**, re-extracted from `raw_data/*.mp4` using `frame_index` from `data/light_polluted_dataset_metadata.csv`.
+- **input**: the target plus **randomized synthetic light pollution**, generated on the fly by `src/lp_synth.py`. Each sample draws new values for:
+  - strength and horizon gradient shape and direction;
+  - 0–3 light domes and a smooth random field;
+  - the amber/LED colour mix;
+  - read and shot noise, and JPEG quality.
+
+The original `data/` frames all share one fixed `B(x,y)`, so a network trained on them alone could memorise that field. Those frames are kept as a fixed synthetic test set instead. `lp_synth.legacy_params()` reproduces their background to within 0.5 grey levels.
+
+`src/build_lp_unet_dataset.py` stores the clean frames and builds the patch index (256×256, stride 128). Its QC checks the **target** with the clean frame's own sky background (a 45 px morphological opening):
+
+- **Frame level:** frames with catastrophic glare or twilight are dropped (background median > 25, or |gradient| > 40).
+- **Patch level:** a patch is kept only if its clean background p90 is ≤ 15 and it is not saturated. City lights and glowing horizons fail this check.
+
+DAOStarFinder runs on the clean frames only as preprocessing. It tags `has_stars`, so starless patches can be capped at 30%, and writes `stars.csv` as ground truth for evaluation.
+
+**Splits** are interleaved 160-frame blocks per video, with 16-frame gaps at boundaries where the split changes. The 6 real WhatsApp photos are kept as `eval_real` (no target).
+
+```bash
+python src/build_lp_unet_dataset.py                    # full build (~1 min)
+python src/build_lp_unet_dataset.py --refilter --patch_max_bkg_p90 20   # re-threshold from cached metrics
+```
+
+```python
+from lp_dataset import LPPatchSampler      # numpy; LPTorchDataset once torch is installed
+s = LPPatchSampler(split="train")          # val/test are deterministic per index
+d = s.get(0)                               # d["input"], d["target"], d["background"]: float32 CHW RGB in [0,1]
+```
+
+Outputs go to `datasets/lp_unet/` (gitignored):
+- `images/<id>_clean.png`
+- `images.csv`, `patches.csv`, `stars.csv`
+- `qc_report.md`, `qc_histograms.png`, `qc_montage_{accepted,rejected}.png`
+
+The earlier top-hat pseudo-label approach is documented in [`doc/lp_dataset_v1_tophat_pseudolabels.md`](doc/lp_dataset_v1_tophat_pseudolabels.md) (script: `src/build_lp_unet_dataset_tophat_v1.py`).
+
+### 4. Training the Light-Pollution U-Net
+`src/lp_unet.py` defines `LPUNet`. Its design follows from the data:
+
+- **Background head (default `--mode background`).** The network predicts the skyglow `B̂` at 1/8 resolution and upsamples it bilinearly, then `output = input − B̂`. Stars are 3–9 px and skyglow is smooth above 40 px, so `B̂` cannot contain star-sized structure and the network cannot erase stars. Training is supervised directly with the true `B` from the synthesizer.
+- **Average-pool downsampling.** Max-pooling would spread bright stars into the background estimate, like a dilation.
+- **GroupNorm and residual blocks.** Batches are small and intensities are dark and skewed.
+- **Reflect padding in every convolution.** Zero padding biased `B̂` at patch borders in early previews.
+- **Global-context block in the bottleneck.** The colour cast and sky level are patch-wide.
+- **Size.** Channels `32-64-128-256-256` over 4 levels (/16), so full 1024×576 and 1024×768 frames run directly.
+- **`--mode residual`** is the comparison model: a full-resolution U-Net that predicts `input − clean`, trained with a loss on asinh-stretched intensities.
+
+`src/train_lp_unet.py` handles training: AdamW with warmup and cosine decay, bf16 autocast, and fresh light pollution for every training sample. Validation is deterministic. Model selection uses the error against the clean frame in grey levels (`out_mae`), compared with an identity baseline. Outputs go to `runs/<name>/`: `best.pt`, `last.pt`, `log.csv`, `config.json`, and `val_preview_best.png` (columns: input | output ×3 | clean ×3 | B̂ | B).
+
+```bash
+python src/train_lp_unet.py --name smoke --epochs 1 --steps_per_epoch 20 --workers 2   # sanity check
+python src/train_lp_unet.py --name bg_base32                                        # main model (~40 epochs)
+python src/train_lp_unet.py --name res_base32 --mode residual                       # comparison
+python src/train_lp_unet.py --name bg_base32 --resume runs/bg_base32/last.pt        # continue a run
+```
+
+### 5. Training on a Remote Server (JupyterHub terminal)
+All commands run in a JupyterHub **Terminal** (File → New → Terminal). They assume the server has an NVIDIA GPU and Python ≥ 3.10.
+
+**1. Get code and data onto the server.** Clone or copy this repository. Then upload the data folders with the JupyterHub file browser (or `scp`/`rsync`) into the repo root, so the layout matches your local one:
+```
+ece_253/
+  src/  requirements.txt  README.md
+  data/              # lp_frame_*.jpeg + light_polluted_dataset_metadata.csv
+  raw_data/          # source .mp4 videos + WhatsApp photos
+  datasets/lp_unet/  # optional: prebuilt dataset (otherwise rebuild in step 3)
+```
+
+**2. Create the environment on the server:**
+```bash
+cd ~/ece_253
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
+```
+If the last line prints `False`, the server's NVIDIA driver is older than the CUDA build of the default wheel. Check `nvidia-smi` (top right shows the CUDA version) and install a matching wheel, for example:
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+```
+
+**3. Build the dataset (skip if you uploaded `datasets/lp_unet/`).** This needs only `data/` and `raw_data/` and takes about 1 minute:
+```bash
+python src/build_lp_unet_dataset.py
+```
+
+**4. Check resources and run a smoke test:**
+```bash
+nvidia-smi                      # pick a free GPU
+nproc; df -h /dev/shm           # CPU count and shared memory for DataLoader workers
+export CUDA_VISIBLE_DEVICES=0
+python src/train_lp_unet.py --name smoke --epochs 1 --steps_per_epoch 20 --workers 2
+```
+
+**5. Launch the full run so it survives closing the browser tab or terminal:**
+```bash
+source .venv/bin/activate
+export CUDA_VISIBLE_DEVICES=0
+nohup python src/train_lp_unet.py --name bg_base32 --workers 8 > runs_bg_base32.out 2>&1 &
+echo $! > runs_bg_base32.pid
+tail -f runs_bg_base32.out      # Ctrl+C stops watching, not training
+```
+Use `tmux new -s lp` instead of `nohup` if `tmux` is installed. If JupyterHub culls or restarts your server, the process stops. Resume with `--resume runs/bg_base32/last.pt`.
+
+**6. Monitor and stop:**
+```bash
+tail -n 5 runs/bg_base32/log.csv
+watch -n 5 nvidia-smi
+kill $(cat runs_bg_base32.pid)     # stop training
+```
+
+**7. Bring results back to your machine:**
+```bash
+tar czf bg_base32_results.tgz runs/bg_base32     # then download it in the file browser, or scp it
+```
+
+**Troubleshooting**
+- `DataLoader worker ... bus error` / `shared memory`: the container's `/dev/shm` is too small. Use `--workers 2`, or `--workers 0` if that still fails.
+- CUDA out of memory: lower `--batch_size` (e.g. 8). The default of 16 × 256² fits in 6 GB with bf16.
+- The GPU doesn't support bf16 (pre-Ampere, e.g. T4/V100): use `--amp fp16`.
