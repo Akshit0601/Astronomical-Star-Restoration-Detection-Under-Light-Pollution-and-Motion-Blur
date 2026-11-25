@@ -1,9 +1,12 @@
 """
 parse_and_transform_video_frames.py
 
-Streams all night-sky video captures (.mp4) in data/, extracts valid frames,
-applies Method 5 (Physical Light Pollution Model at optimal scale=0.85),
-and saves the resulting plain JPEG images directly into data/.
+Streams all night-sky video captures (.mp4) from raw_data/ (or data/), extracts valid
+frames, applies Method 5 (Physical Light Pollution Model at optimal scale=0.85),
+and saves the resulting plain JPEG images + metadata CSV into data/.
+
+Reproducible: videos are read sequentially (no frame seeking, which can be inaccurate
+across OpenCV/ffmpeg builds) and the noise uses a seeded RNG.
 """
 
 import os
@@ -18,7 +21,7 @@ from astropy.stats import mad_std
 def compute_sharpness(gray):
     return float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
-def apply_physical_light_pollution(im_bgr, brightness_scale=0.85, horizon_amp=60.0, base_skyglow=20.0, dome_amp=35.0, noise_sigma=1.5):
+def apply_physical_light_pollution(im_bgr, brightness_scale=0.85, horizon_amp=60.0, base_skyglow=20.0, dome_amp=35.0, noise_sigma=1.5, rng=None):
     """
     Method 5: Physically modeled Light Pollution Injection (Equation 2 from Project Proposal):
     Ip(x, y) = I(x, y) + B(x, y) + n(x, y)
@@ -52,7 +55,8 @@ def apply_physical_light_pollution(im_bgr, brightness_scale=0.85, horizon_amp=60
         B_color[:, :, c] = B_total * color_weights[c]
         
     # 4. Photon shot noise
-    noise = np.random.normal(0, noise_sigma, im_f.shape).astype(np.float32)
+    rng = rng if rng is not None else np.random.default_rng()
+    noise = rng.normal(0, noise_sigma, im_f.shape).astype(np.float32)
     
     out = im_f + B_color + noise
     return np.clip(out, 0, 255).astype(np.uint8)
@@ -76,16 +80,16 @@ def compute_metrics(im_bgr):
         "sat_pct": round(sat_pct, 3)
     }
 
-def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85):
-    video_files = sorted(glob.glob(os.path.join(data_dir, "*.mp4")))
+def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85, raw_dir="raw_data", seed=0):
+    video_files = sorted(glob.glob(os.path.join(raw_dir, "*.mp4"))) or sorted(glob.glob(os.path.join(data_dir, "*.mp4")))
     if not video_files:
-        video_files = sorted(glob.glob(os.path.join("raw_data", "*.mp4"))) or sorted(glob.glob(os.path.join(data_dir, "raw_data", "*.mp4")))
-    if not video_files:
-        print(f"No .mp4 video files found in {data_dir}!")
+        print(f"No .mp4 video files found in {raw_dir} or {data_dir}!")
         return
+    os.makedirs(data_dir, exist_ok=True)
+    rng = np.random.default_rng(seed)
 
-    print(f"Found {len(video_files)} video files in {data_dir}.")
-    print(f"Parsing frames with stride={stride}, brightness_scale={brightness_scale}...")
+    print(f"Found {len(video_files)} video files.")
+    print(f"Parsing frames with stride={stride}, brightness_scale={brightness_scale}, seed={seed}...")
     
     records = []
     total_saved = 0
@@ -97,10 +101,13 @@ def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85):
         fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
         print(f"\n--> Video {v_idx}/{len(video_files)}: {vid_name} ({total_frames} frames)...")
         
-        for f_idx in range(0, total_frames, stride):
-            cap.set(cv2.CAP_PROP_POS_FRAMES, f_idx)
+        f_idx = -1
+        while True:
             ret, frame = cap.read()
+            f_idx += 1
             if not ret or frame is None:
+                break
+            if f_idx % stride:
                 continue
                 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -113,7 +120,7 @@ def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85):
                 continue  # skip severe shake blur on dim sky
                 
             # Apply optimal light pollution transformation
-            trans_frame = apply_physical_light_pollution(frame, brightness_scale=brightness_scale)
+            trans_frame = apply_physical_light_pollution(frame, brightness_scale=brightness_scale, rng=rng)
             
             # Plain JPEG filename directly in data/
             out_filename = f"lp_frame_vid{v_idx:02d}_f{f_idx:05d}.jpeg"
@@ -153,9 +160,11 @@ def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Parse video frames and apply physical light pollution at scale 0.85.")
-    parser.add_argument("--data_dir", default="data", help="Directory with source videos and output JPEGs")
+    parser.add_argument("--data_dir", default="data", help="Output directory for JPEGs + metadata CSV")
+    parser.add_argument("--raw_dir", default="raw_data", help="Directory with source .mp4 videos")
+    parser.add_argument("--seed", type=int, default=0, help="Noise RNG seed")
     parser.add_argument("--stride", type=int, default=4, help="Frame sample stride (default: 4)")
     parser.add_argument("--brightness_scale", type=float, default=0.85, help="Brightness scale (default: 0.85)")
     args = parser.parse_args()
     
-    run_pipeline(data_dir=args.data_dir, stride=args.stride, brightness_scale=args.brightness_scale)
+    run_pipeline(data_dir=args.data_dir, stride=args.stride, brightness_scale=args.brightness_scale, raw_dir=args.raw_dir, seed=args.seed)
