@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.2)  4 DEC 2026 21:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.2)  5 DEC 2026 14:11
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1082,12 +1082,27 @@ e 376.
 
  <./figures/motion_blur_prelim_bars.png (PNG copy)>]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <8> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 428.
-LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <10> not available
-(Font)              Font shape `T1/lmss/m/sl' tried instead on input line 428.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 436.
+<figures/combined_pr_f1_bars.png, id=82, 448.074pt x 169.68996pt>
+File: figures/combined_pr_f1_bars.png Graphic file (type png)
+<use figures/combined_pr_f1_bars.png>
+Package pdftex.def Info: figures/combined_pr_f1_bars.png  used on input line 43
+6.
+(pdftex.def)             Requested size: 161.53214pt x 61.17377pt.
  [9
 
-] [10
+ <./figures/combined_pr_f1_bars.png>]
+<figures/combined_3_comparisons.png, id=91, 1084.05pt x 1108.14pt>
+File: figures/combined_3_comparisons.png Graphic file (type png)
+<use figures/combined_3_comparisons.png>
+Package pdftex.def Info: figures/combined_3_comparisons.png  used on input line
+ 446.
+(pdftex.def)             Requested size: 157.25766pt x 160.75227pt.
+[10
+
+ <./figures/combined_3_comparisons.png (PNG copy)>] [11
+
+] [12
 
 ]
 \tf@nav=\write6
@@ -1108,11 +1123,11 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 25390 strings out of 476182
- 500780 string characters out of 5795595
+ 25409 strings out of 476182
+ 501366 string characters out of 5795595
  1941975 words of memory out of 5000000
- 46834 multiletter control sequences out of 15000+600000
- 654512 words of font info for 104 fonts, out of 8000000 for 9000
+ 46850 multiletter control sequences out of 15000+600000
+ 654339 words of font info for 103 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  101i,17n,107p,379b,1085s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
@@ -1123,17 +1138,16 @@ texmf/fonts/type1/public/lm/lmr6.pfb></usr/share/texmf/fonts/type1/public/lm/lm
 r8.pfb></usr/share/texmf/fonts/type1/public/lm/lmss10.pfb></usr/share/texmf/fon
 ts/type1/public/lm/lmss12.pfb></usr/share/texmf/fonts/type1/public/lm/lmss8.pfb
 ></usr/share/texmf/fonts/type1/public/lm/lmssbx10.pfb></usr/share/texmf/fonts/t
-ype1/public/lm/lmsso10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsso8.pfb><
-/usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1
-/public/lm/lmsy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/sh
-are/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public
-/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt8.pfb></usr/share/te
-xmf/fonts/type1/public/lm/lmtti10.pfb></usr/share/texlive/texmf-dist/fonts/type
-1/public/amsfonts/symbols/msam10.pfb>
-Output written on main.pdf (10 pages, 4716848 bytes).
+ype1/public/lm/lmsso8.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></
+usr/share/texmf/fonts/type1/public/lm/lmsy6.pfb></usr/share/texmf/fonts/type1/p
+ublic/lm/lmsy8.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/sha
+re/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/
+lm/lmtt8.pfb></usr/share/texmf/fonts/type1/public/lm/lmtti10.pfb></usr/share/te
+xlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb>
+Output written on main.pdf (12 pages, 6212428 bytes).
 PDF statistics:
- 198 PDF objects out of 1000 (max. 8388607)
- 126 compressed objects within 2 object streams
- 21 named destinations out of 1000 (max. 500000)
- 73 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 207 PDF objects out of 1000 (max. 8388607)
+ 132 compressed objects within 2 object streams
+ 25 named destinations out of 1000 (max. 500000)
+ 83 words of extra memory for PDF output out of 10000 (max. 10000000)
 

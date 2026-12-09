@@ -1,0 +1,10 @@
+numpy
+scipy
+scikit-image
+opencv-python
+tqdm
+torch>=2.0
+optuna          # optional: tuning falls back to random search without it
+pillow           # HEIC support
+pillow-heif      # HEIC support (iPhone photos)
+tifffile         # float / unusual TIFFs (fallback reader)

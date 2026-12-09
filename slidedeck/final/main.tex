@@ -417,14 +417,32 @@
 
     \column{0.48\textwidth}
       \leftbar[orangeaccent]{%
-        {\small\textbf{Combined System Evaluation}}\\[4pt]
-        {\footnotesize
-        \begin{itemize}\setlength\itemsep{4pt}
-          \item \textbf{Comparison Protocol:} Unprocessed vs.\ Conventional (\textit{Top-Hat + Hybrid}) vs.\ Learning-Based (\textit{LP-UNet + NAFNet/MPRNet}).
-          \item \textit{\color{muted}[Space reserved for final joint-artifact \texttt{DAOStarFinder} Precision, Recall, and F1 benchmark results.]}
-        \end{itemize}}%
+        {\small\textbf{Combined System Evaluation ($N{=}10$)}}\\[4pt]
+        {\scriptsize
+        \setlength\tabcolsep{2.5pt}
+        \begin{tabular}{lcccccc}
+          \toprule
+          \textbf{Stage} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} \\
+          \midrule
+          Noisy (\texttt{mb+lp}) & 11 & 0 & 174 & 1.000 & 0.059 & 0.112 \\
+          \texttt{lp\_treated} & 109 & 21 & 76 & 0.838 & 0.589 & 0.692 \\
+          \textbf{\texttt{mb\_treated}} & \textbf{163} & \textbf{31} & \textbf{22} & \textbf{0.840} & \textbf{0.881} & \textbf{0.860} \\
+          \bottomrule
+        \end{tabular}\\[4pt]
+        \centering
+        \includegraphics[width=0.98\linewidth,height=2.15cm,keepaspectratio]{figures/combined_pr_f1_bars.png}}%
       }
   \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 8B: COMBINED ARTIFACTS — VISUAL COMPARISON (3 LOW-DENSITY EXAMPLES)
+% ------------------------------------------------------------------------------
+\begin{frame}{Combined Artifacts: Visual Comparison}
+  \centering
+  \vspace{-0.08cm}
+  \includegraphics[width=0.95\linewidth,height=5.65cm,keepaspectratio]{figures/combined_3_comparisons.png}\\[3pt]
+  {\scriptsize\color{muted}Three low-density test frames (\texttt{00.01.00.209}, \texttt{00.01.41.800}, \texttt{00.01.54.100}): Noisy (\texttt{mb+lp}) $\to$ \texttt{lp\_treated} (LP-UNet) $\to$ \texttt{mb\_treated} (LP-UNet + NAFNet, RGB).}
 \end{frame}
 
 % ------------------------------------------------------------------------------
@@ -445,13 +463,19 @@
 
   \vspace{0.18cm}
   \leftbar[navy]{%
-    {\small\textbf{3.\ Motion Blur \& Combined Pipeline Outlook}}\\[2pt]
-    {\footnotesize Conventional deconvolution improves star-shape correlation ($0.30 \to 0.571$); integrating learned deblurring (NAFNet/MPRNet) after \textbf{LP-UNet} completes the end-to-end restoration framework.}%
+    {\small\textbf{3.\ Motion Blur \& Combined Pipeline Performance}}\\[2pt]
+    {\footnotesize Integrating learned deblurring (\textbf{NAFNet}) after \textbf{LP-UNet} on joint light-polluted + motion-blurred frames lifts \texttt{DAOStarFinder} Recall from $\mathbf{0.059 \to 0.881}$ and F1 from $\mathbf{0.112 \to 0.860}$ (Precision $\mathbf{0.840}$).}%
   }
+\end{frame}
 
-  \vspace{0.22cm}
+% ------------------------------------------------------------------------------
+% SLIDE 12: THANK YOU
+% ------------------------------------------------------------------------------
+\begin{frame}[plain]
   \centering
-  {\large\bfseries\color{navy}Thank you --- Questions?}
+  \vfill
+  {\Huge\bfseries\color{navy}Thank you!}
+  \vfill
 \end{frame}
 
 % ==============================================================================
