@@ -10,30 +10,36 @@ scripts/     make_pairs.py (preprocessing) | compare.py (benchmark everything)
 ```
 Run commands below from inside `motion_blur/` (`cd motion_blur`) after installing dependencies from the repository root (`pip install -r ../requirements.txt`) or `pip install -r requirements.txt`.
 
-> **Data & Checkpoints:** Download `data/` and `ckpt/` from **[Google Drive](https://drive.google.com/drive/folders/1tPpghPaoqUmJWikRhYZnxdwUpjjEi05g?usp=sharing)** and place them at the repository root (`../data/motion_blur/` and `../ckpt/motion_blur/`).
+## Data & Checkpoints
 
-## 1. Classical hybrid
-```
-python -m classical.tune --trials 150 --samples 12 --psf-jitter 1.0 --out tuned_params.json
-python -m classical.run_hybrid blurred.png out.png --length 15 --angle 30 --params tuned_params.json
-```
-## 2. NAFNet
-```
-python -m ml.train --data synthetic --preset small --iters 60000 --amp --out ../ckpt/motion_blur      # no data needed
-python -m ml.train --data sharp_folder --train-dir ../data/motion_blur/sharp --preset base --iters 100000 --amp    # your sharp images
-python -m ml.train --data paired --train-blur ... --train-sharp ... --val-blur ... --val-sharp ...
-python -m ml.predict --ckpt ../ckpt/motion_blur/best.pt --input blurred.png --output ../results/motion_blur/
-```
-Tip: train on synthetic first, then fine-tune on your real/sharp data (`--resume` with lower `--lr 2e-4`).
+Download `data/` and `ckpt/` from **[Google Drive](https://drive.google.com/drive/folders/1tPpghPaoqUmJWikRhYZnxdwUpjjEi05g?usp=sharing)** and place them at the repository root (`../data/motion_blur/` and `../ckpt/motion_blur/`):
 
-## 3. Compare
-`python -m scripts.compare --params tuned_params.json --ckpt ../ckpt/motion_blur/best.pt --n 50 --save-samples ../results/motion_blur/cmp/`
+```
+data/motion_blur/
+├── raw data/          videos and images collected physically (unprocessed); input to data_prep.build_dataset
+├── prepared.zip       standardised dataset (photos + synthetic pairs generated from the videos), produced by data_prep
+└── test_images/       real-world images used for visual testing and showcased in the final presentation
 
-## 0. Build the standardised dataset from your photos + videos
+ckpt/motion_blur/
+├── best.pt            trained NAFNet checkpoint
+└── tuned_params.json  tuned TV–RL hybrid parameters used for the results in the report
+```
+
+**Quick start (use the shipped dataset, no preprocessing needed):**
+```
+unzip ../data/motion_blur/prepared.zip -d ../data/motion_blur/      # -> ../data/motion_blur/prepared/
+```
+All commands below assume this unzipped folder: `../data/motion_blur/prepared`. (If the archive does not contain a top-level `prepared/` folder, extract it into `../data/motion_blur/prepared/` instead.)
+
+> **Reproducing the report:** use the provided `../ckpt/motion_blur/tuned_params.json` for the classical hybrid. You can re-run the tuning (Section 2), but the resulting values will vary between runs, so write them to a different file to avoid overwriting the reference parameters.
+
+## 1. Build the standardised dataset from your photos + videos (optional)
+
+Only needed if you want to regenerate `prepared/` from the raw captures (otherwise unzip `prepared.zip`, see above).
 ```
 python -m data_prep.selftest                                   # sanity check on fabricated sources (no data needed)
-python -m data_prep.build_dataset --src /path/to/nightsky --dst prepared --workers 4
-python -m data_prep.inspect_dataset --root prepared            # contact sheets in prepared/_preview
+python -m data_prep.build_dataset --src "../data/motion_blur/raw data" --dst ../data/motion_blur/prepared --workers 4
+python -m data_prep.inspect_dataset --root ../data/motion_blur/prepared     # contact sheets in prepared/_preview
 ```
 Look at `prepared/_overview/{sharp,blurred,ambiguous,unusable}/` once: those are thumbnails of every photo by the
 label the pipeline gave it. Fix mistakes with `--labels labels.csv` (columns `file,label`; label = sharp|blurred|skip).
@@ -45,17 +51,46 @@ prepared/pairs/{split}/{blur,sharp,psf}/    syn_* synthetic pairs, vid_* real fr
 prepared/real_blur/{split}/                 naturally blurred photos (no ground truth) -> qualitative / blind tests
 prepared/manifest.csv                       one row per file: source, split, origin, gain, scale, noise, kernel type/length...
 ```
-Train on it: `python -m ml.train --data prepared --prepared-dir prepared --preset small --iters 80000 --amp`
+Train on it: `python -m ml.train --data prepared --prepared-dir ../data/motion_blur/prepared --preset small --iters 80000 --amp`
 (on-the-fly blur of `sharp/` + fixed pairs + 25% synthetic star fields). Tune the classical hybrid on it by pointing
 `classical.tune` at pairs + `psf/*.npy` (it currently draws its own synthetic set; the `.npy` kernels are the true PSFs).
 **New photos must go through the same standardisation** (linearise, sky-gain) before inference; the gain is in manifest.csv.
 
-## 4. Deblur NEW, unprepared photos / videos
+## 2. Classical hybrid
+
+Run with the provided tuned parameters (reproduces the report):
+```
+python -m classical.run_hybrid blurred.png out.png --length 15 --angle 30 --params ../ckpt/motion_blur/tuned_params.json
+```
+Re-tune (optional; results will differ from the report):
+```
+python -m classical.tune --trials 150 --samples 12 --psf-jitter 1.0 --out tuned_params_new.json
+python -m classical.run_hybrid blurred.png out.png --length 15 --angle 30 --params tuned_params_new.json
+```
+
+## 3. NAFNet
+```
+python -m ml.train --data synthetic --preset small --iters 60000 --amp --out ../ckpt/motion_blur      # no data needed
+python -m ml.train --data prepared --prepared-dir ../data/motion_blur/prepared --preset small --iters 80000 --amp --out ../ckpt/motion_blur
+python -m ml.train --data sharp_folder --train-dir ../data/motion_blur/prepared/sharp/train --preset base --iters 100000 --amp    # sharp images only
+python -m ml.train --data paired --train-blur ../data/motion_blur/prepared/pairs/train/blur --train-sharp ../data/motion_blur/prepared/pairs/train/sharp --val-blur ../data/motion_blur/prepared/pairs/val/blur --val-sharp ../data/motion_blur/prepared/pairs/val/sharp
+python -m ml.predict --ckpt ../ckpt/motion_blur/best.pt --input blurred.png --output ../results/motion_blur/
+```
+Tip: train on synthetic first, then fine-tune on your real/sharp data (`--resume` with lower `--lr 2e-4`).
+
+## 4. Compare
+```
+python -m scripts.compare --params ../ckpt/motion_blur/tuned_params.json --ckpt ../ckpt/motion_blur/best.pt --n 50 --save-samples ../results/motion_blur/cmp/
+```
+
+## 5. Deblur NEW, unprepared photos / videos
 ```
 python -m infer.selftest [--ckpt ../ckpt/motion_blur/best.pt]       # fabricated blurred photo+video with known truth
 python -m infer.deblur --input ../data/motion_blur/test_images --output ../results/motion_blur --method ml --ckpt ../ckpt/motion_blur/best.pt
-python -m infer.deblur --input folder_or_clip.mp4 --output ../results/motion_blur --method both --ckpt ... --params tuned_params.json
+python -m infer.deblur --input folder_or_clip.mp4 --output ../results/motion_blur --method both --ckpt ../ckpt/motion_blur/best.pt --params ../ckpt/motion_blur/tuned_params.json
 ```
+`../data/motion_blur/test_images` holds the real-world images used for the visual tests and the final presentation.
+
 Same standardisation as training (linear light, sky gain, star-size rescale) is applied automatically and undone afterwards.
 Per image you get `<name>_ml.png` / `<name>_classical.png` (16-bit, same encoding/brightness as the input),
 `<name>_compare.jpg` (stretched input | outputs) and `report.csv` (label, estimated blur, gain, scale).
