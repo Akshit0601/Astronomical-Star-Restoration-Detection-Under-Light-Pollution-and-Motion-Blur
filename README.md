@@ -60,7 +60,8 @@ ece_253/
 └── slidedeck/                             # Project presentation slides
 ```
 
-> **Note on `data/` and `ckpt/`:** All images, videos, datasets (`data/`), and checkpoints (`ckpt/`) are excluded from Git via `.gitignore` so no data or weights are uploaded to GitHub. Only source inputs (`videos/` and `test_images/`) are needed locally; derived datasets (`data/light_pollution/lp_fixed_synth/` and `data/light_pollution/lp_unet/`) are generated automatically from `data/light_pollution/videos/` by the `data_prep/` scripts below. Place checkpoints under `ckpt/{light_pollution,motion_blur}/`.
+> **Data & Checkpoints Download (Google Drive):** Because all images, videos, datasets (`data/`), and checkpoints (`ckpt/`) are excluded from Git via `.gitignore`, download `data/` and `ckpt/` from **[Google Drive](https://drive.google.com/drive/folders/1tPpghPaoqUmJWikRhYZnxdwUpjjEi05g?usp=sharing)** and place them at the repository root (`ece_253/data/` and `ece_253/ckpt/`).
+> - Only source inputs (`videos/` and `test_images/`) are needed locally; derived light-pollution datasets (`data/light_pollution/lp_fixed_synth/` and `data/light_pollution/lp_unet/`) can also be regenerated from `data/light_pollution/videos/` using the `data_prep/` scripts below.
 
 ---
 
@@ -79,8 +80,6 @@ Verify PyTorch and CUDA availability:
 ```bash
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
 ```
-
-> **Note:** Optional extras for `motion_blur/` (`optuna` for hyperparameter search, `pillow-heif` for iPhone HEIC files, `tifffile` for float TIFFs) are listed at the bottom of `requirements.txt`.
 
 ---
 

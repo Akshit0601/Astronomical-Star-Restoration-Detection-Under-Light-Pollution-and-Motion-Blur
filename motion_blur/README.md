@@ -10,6 +10,8 @@ scripts/     make_pairs.py (preprocessing) | compare.py (benchmark everything)
 ```
 Run commands below from inside `motion_blur/` (`cd motion_blur`) after installing dependencies from the repository root (`pip install -r ../requirements.txt`) or `pip install -r requirements.txt`.
 
+> **Data & Checkpoints:** Download `data/` and `ckpt/` from **[Google Drive](https://drive.google.com/drive/folders/1tPpghPaoqUmJWikRhYZnxdwUpjjEi05g?usp=sharing)** and place them at the repository root (`../data/motion_blur/` and `../ckpt/motion_blur/`).
+
 ## 1. Classical hybrid
 ```
 python -m classical.tune --trials 150 --samples 12 --psf-jitter 1.0 --out tuned_params.json

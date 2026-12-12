@@ -23,7 +23,7 @@ This module implements both the classical **Morphological Top-Hat** baseline and
 
 ## Usage (Run from Repository Root)
 
-> **Note:** `data/light_pollution/lp_fixed_synth/` and `data/light_pollution/lp_unet/` are generated locally from `data/light_pollution/videos/` via steps 1 and 3 below. If you only want to run inference on real photos (step 5, `--real`), only `data/light_pollution/test_images/` and `ckpt/light_pollution/best.pt` are required.
+> **Note:** Download `data/` and `ckpt/` from **[Google Drive](https://drive.google.com/drive/folders/1tPpghPaoqUmJWikRhYZnxdwUpjjEi05g?usp=sharing)** and place them at the repository root. `data/light_pollution/lp_fixed_synth/` and `data/light_pollution/lp_unet/` are generated locally from `data/light_pollution/videos/` via steps 1 and 3 below. If you only want to run inference on real photos (step 5, `--real`), only `data/light_pollution/test_images/` and `ckpt/light_pollution/best.pt` are required.
 
 ### 1. Extract & Synthesize Fixed Benchmark Frames
 ```bash

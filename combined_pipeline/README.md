@@ -2,6 +2,8 @@
 
 This module evaluates the sequential restoration of astrophotography frames degraded by **both motion blur and light pollution**.
 
+> **Data & Checkpoints:** Download `data/` and `ckpt/` from **[Google Drive](https://drive.google.com/drive/folders/1tPpghPaoqUmJWikRhYZnxdwUpjjEi05g?usp=sharing)** and place them at the repository root (`data/motion_blur/test_images/`, `ckpt/light_pollution/best.pt`, `ckpt/motion_blur/best.pt`).
+
 ---
 
 ## Pipeline Flow
