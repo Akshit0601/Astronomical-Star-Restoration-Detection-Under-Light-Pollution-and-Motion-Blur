@@ -1,0 +1,4 @@
+# GitHub Pages settings: dark "Midnight" theme for the project page (renders README.md)
+theme: jekyll-theme-midnight
+title: Astronomical Star Restoration & Detection
+description: Under Light Pollution and Motion Blur · ECE 253, UC San Diego

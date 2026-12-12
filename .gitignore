@@ -31,3 +31,7 @@ __pycache__/
 results/light_pollution/unet/
 results/light_pollution/tophat/whatsapp_step_by_step/
 final_report*
+
+# README images (exception to the image rules above)
+!assets/*.png
+!assets/*.jpg

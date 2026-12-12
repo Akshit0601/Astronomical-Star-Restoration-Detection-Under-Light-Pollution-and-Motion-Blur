@@ -2,6 +2,17 @@
 
 An end-to-end classical and deep-learning image restoration codebase for smartphone astrophotography under **atmospheric light pollution** and **camera-shake motion blur**, evaluated via downstream **DAOStarFinder** point-source star detection.
 
+**🔗 Repository:** [github.com/Akshit0601/Astronomical-Star-Restoration-Detection-Under-Light-Pollution-and-Motion-Blur](https://github.com/Akshit0601/Astronomical-Star-Restoration-Detection-Under-Light-Pollution-and-Motion-Blur) · **🌐 Project Page:** [akshit0601.github.io/Astronomical-Star-Restoration-Detection-Under-Light-Pollution-and-Motion-Blur](https://akshit0601.github.io/Astronomical-Star-Restoration-Detection-Under-Light-Pollution-and-Motion-Blur/)
+
+## The Artifacts
+
+| Light Pollution | Motion Blur |
+| :---: | :---: |
+| <img src="assets/artifact_light_pollution.jpg" height="240" alt="Light pollution example"> | <img src="assets/artifact_motion_blur.jpg" height="240" alt="Motion blur example"> |
+| Uneven skyglow from city lights brightens the background, washes out faint stars, and adds noise that looks like false stars. | Camera shake during long exposures smears each star into a trail, lowering its peak brightness below the detection threshold. |
+
+**Our aim:** restore these images *before* detection, so that an unchanged star detector (`DAOStarFinder`) finds more real stars and fewer false ones. For each artifact, and for both together, we compare a classical method against a learning-based one using Precision, Recall, and $F_1$.
+
 The repository is organized into three code sections plus gitignored `data/` and `ckpt/` directories with matching subdivisions (`light_pollution/` and `motion_blur/`):
 1. **[`light_pollution/`](light_pollution/README.md)** — Subdivided into `classical/`, `data_prep/`, `ml/`, `infer/`, and `docs/`.
 2. **[`motion_blur/`](motion_blur/README.md)** — Subdivided into `common/`, `classical/`, `data_prep/`, `ml/`, `infer/`, and `scripts/`.
