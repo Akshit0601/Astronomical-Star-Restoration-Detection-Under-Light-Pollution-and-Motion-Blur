@@ -8,7 +8,7 @@ This module implements both the classical **Morphological Top-Hat** baseline and
 
 | Folder / File | Purpose |
 | :--- | :--- |
-| `classical/tophat.py` | Classical $45\times 45$ elliptical Morphological Top-Hat treatment + `DAOStarFinder` 5-panel benchmark |
+| `classical/tophat.py` | Classical 45×45 elliptical Morphological Top-Hat treatment + `DAOStarFinder` 5-panel benchmark |
 | `data_prep/extract_frames.py` | Streams `data/light_pollution/videos/*.mp4`, filters black/shaky frames, and generates fixed-B LP benchmark frames in `data/light_pollution/lp_fixed_synth/` |
 | `data_prep/build_dataset.py` | Clean-target dataset builder (`data/light_pollution/lp_unet/`) with temporal block splits and 16-frame boundary gaps |
 | `data_prep/lp_synth.py` | Randomized physical skyglow & noise synthesizer (horizon gradients, 0–3 light domes, sodium/LED mix, shot/read noise, JPEG) |

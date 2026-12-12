@@ -13,8 +13,8 @@ This module evaluates the sequential restoration of astrophotography frames degr
 1. **Load motion-blurred captures** from `data/motion_blur/test_images/*.png` (default: 10 real 4.0 s, ISO-1016 night-sky frames).
 2. **Inject synthetic light pollution + noise** via `light_pollution/data_prep/lp_synth.py` (`seed=42`) to produce doubly degraded `noisy (mb + lp)` inputs.
 3. **Run baseline `DAOStarFinder`** on the noisy input.
-4. **Stage 1 — Light Pollution Removal (`LP-UNet`):** Runs full-frame RGB `LPUNet` (`ckpt/light_pollution/best.pt`) to remove the smooth skyglow field $\hat{B}(x, y)$ and color cast (`lp_only/`).
-5. **Stage 2 — Motion Deblurring (`NAFNet`):** Converts the skyglow-treated image to linear-light grayscale, standardizes sky gain/hot pixels, runs blind tiled `NAFNet` (`ckpt/motion_blur/best.pt`, $512\times 512$ tiles, $64\text{ px}$ overlap), and recombines the restored luminance ($Y$) with Stage 1 chrominance ($\text{Cr}, \text{Cb}$).
+4. **Stage 1 — Light Pollution Removal (`LP-UNet`):** Runs full-frame RGB `LPUNet` (`ckpt/light_pollution/best.pt`) to remove the smooth skyglow field B̂(x, y) and color cast (`lp_only/`).
+5. **Stage 2 — Motion Deblurring (`NAFNet`):** Converts the skyglow-treated image to linear-light grayscale, standardizes sky gain/hot pixels, runs blind tiled `NAFNet` (`ckpt/motion_blur/best.pt`, 512×512 tiles, 64 px overlap), and recombines the restored luminance (Y) with Stage 1 chrominance (Cr, Cb).
 6. **Run `DAOStarFinder`** on the final restored image (`treated/`) and export 3-panel comparisons (`noisy` | `lp_treated` | `mb_treated`), detection overlays, `summary.csv`, and `metadata.json`.
 
 ---
@@ -37,9 +37,9 @@ python combined_pipeline/run_combined_pipeline.py \
 
 | File | Description |
 | :--- | :--- |
-| `summary.csv` | Per-frame detection counts, sky background median/$\sigma$, injected $B_{\text{mean}}/B_{\text{max}}$, and estimated blur length/angle |
+| `summary.csv` | Per-frame detection counts, sky background median/σ, injected B_mean / B_max, and estimated blur length/angle |
 | `metadata.json` | Full per-image synthesizer parameters, deblurring diagnostics, and raw centroid lists |
 | `manual_fp_fn.json` | Ground-truth star counts and manual FP/FN annotations |
-| `metrics_pr_f1.json` | Pooled and per-image TP / FP / FN / Precision / Recall / $F_1$ across all three stages |
+| `metrics_pr_f1.json` | Pooled and per-image TP / FP / FN / Precision / Recall / F1 across all three stages |
 
 Generated image folders (`noisy/`, `noisy_detections/`, `lp_only/`, `treated/`, `treated_detections/`, `comparisons/`) are also written under `results/combined_pipeline/` and ignored by Git.

@@ -11,7 +11,7 @@ An end-to-end classical and deep-learning image restoration codebase for smartph
 | <img src="assets/artifact_light_pollution.jpg" height="240" alt="Light pollution example"> | <img src="assets/artifact_motion_blur.jpg" height="240" alt="Motion blur example"> |
 | Uneven skyglow from city lights brightens the background, washes out faint stars, and adds noise that looks like false stars. | Camera shake during long exposures smears each star into a trail, lowering its peak brightness below the detection threshold. |
 
-**Our aim:** restore these images *before* detection, so that an unchanged star detector (`DAOStarFinder`) finds more real stars and fewer false ones. For each artifact, and for both together, we compare a classical method against a learning-based one using Precision, Recall, and $F_1$.
+**Our aim:** restore these images *before* detection, so that an unchanged star detector (`DAOStarFinder`) finds more real stars and fewer false ones. For each artifact, and for both together, we compare a classical method against a learning-based one using Precision, Recall, and F1.
 
 The repository is organized into three code sections plus gitignored `data/` and `ckpt/` directories with matching subdivisions (`light_pollution/` and `motion_blur/`):
 1. **[`light_pollution/`](light_pollution/README.md)** — Subdivided into `classical/`, `data_prep/`, `ml/`, `infer/`, and `docs/`.
@@ -98,10 +98,10 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
 
 Handles steep spatial horizon gradients, amber/sodium-vapor skyglow casts, and elevated background noise modeled as:
 
-$$I_p(x, y) = I(x, y) + B(x, y) + n(x, y)$$
+**Light-polluted image = clean sky + smooth skyglow + noise**
 
-- **Classical Baseline (`classical/tophat.py`):** Multi-channel $45\times 45$ elliptical Morphological Top-Hat opening with cosmic pedestal preservation ($P_{\text{sky}} = 20.0$) and background color neutralization.
-- **Learning-Based Model (`ml/unet.py`, `ml/train.py`):** `LPUNet` predicts the smooth skyglow field $\hat{B}(x, y)$ at $1/8$ resolution (using average-pool downsampling, reflect-padded residual blocks, GroupNorm, and a global-context FiLM bottleneck) and subtracts $\hat{I} = I_p - \hat{B}$, preventing star erasure by construction.
+- **Classical Baseline (`classical/tophat.py`):** Multi-channel 45×45 elliptical Morphological Top-Hat opening with cosmic pedestal preservation (sky pedestal = 20) and background color neutralization.
+- **Learning-Based Model (`ml/unet.py`, `ml/train.py`):** `LPUNet` predicts the smooth skyglow field B̂(x, y) at 1/8 resolution (using average-pool downsampling, reflect-padded residual blocks, GroupNorm, and a global-context FiLM bottleneck) and subtracts it (restored = input − B̂), preventing star erasure by construction.
 
 ### Quickstart (run from repo root)
 ```bash
@@ -122,11 +122,11 @@ python light_pollution/infer/compare.py --ckpt ckpt/light_pollution/best.pt --sp
 python light_pollution/infer/compare.py --ckpt ckpt/light_pollution/best.pt --real --out results/light_pollution/unet/real
 ```
 
-### Summary Results (Held-Out Synthetic Test Split, $N=98$, $1{,}249$ Stars)
+### Summary Results (Held-Out Synthetic Test Split, N = 98, 1,249 Stars)
 
-| Method | TP | FP | FN | Precision | Recall | $F_1$ | MAE (grey) |
+| Method | TP | FP | FN | Precision | Recall | F1 | MAE (grey) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Morphological Top-Hat ($45\times 45$) | 1,043 | 4,011 | 206 | 0.206 | 0.835 | 0.331 | 14.97 |
+| Morphological Top-Hat (45×45) | 1,043 | 4,011 | 206 | 0.206 | 0.835 | 0.331 | 14.97 |
 | **`LP-UNet` (1/8-res background)** | **1,046** | **564** | **203** | **0.650** | **0.837** | **0.732** | **5.01** |
 
 See [`light_pollution/README.md`](light_pollution/README.md) for full details on each subdivision.
@@ -138,8 +138,8 @@ See [`light_pollution/README.md`](light_pollution/README.md) for full details on
 Restores camera-shake star trails in linear-light luminance space:
 
 - **Standardized Data Prep (`data_prep/`):** Linearizes sRGB/raw/HEIC inputs, normalizes sky background, filters hot pixels, rescales star FWHM, and builds synthetic and real frame-averaged blur pairs.
-- **Classical Baseline (`classical/`, `infer/psf_estimate.py`):** Estimates linear PSF length $L$ and angle $\theta$ from second-order streak moments, then applies a tuned spatially weighted TV–Richardson–Lucy hybrid deconvolution.
-- **Learning-Based Model (`ml/`):** Single-channel `NAFNet` (`small` preset, width 32) trained with brightness-weighted Charbonnier + FFT frequency loss and run with blind tiled inference ($512\times 512$ tiles, $64\text{ px}$ overlap).
+- **Classical Baseline (`classical/`, `infer/psf_estimate.py`):** Estimates linear PSF length L and angle θ from second-order streak moments, then applies a tuned spatially weighted TV–Richardson–Lucy hybrid deconvolution.
+- **Learning-Based Model (`ml/`):** Single-channel `NAFNet` (`small` preset, width 32) trained with brightness-weighted Charbonnier + FFT frequency loss and run with blind tiled inference (512×512 tiles, 64 px overlap).
 
 ### Quickstart (run from `motion_blur/`)
 ```bash
@@ -155,7 +155,7 @@ python -m ml.train --data synthetic --preset small --iters 60000 --amp --out ../
 python -m infer.deblur --input ../data/motion_blur/test_images --output ../results/motion_blur --method ml --ckpt ../ckpt/motion_blur/best.pt
 ```
 
-### Summary Results (Synthetic Benchmark, $N=50$)
+### Summary Results (Synthetic Benchmark, N = 50)
 
 | Method | PSNR (dB) | SSIM | Flux Ratio | bgRMSE |
 | :--- | :---: | :---: | :---: | :---: |
@@ -173,7 +173,7 @@ See [`motion_blur/README.md`](motion_blur/README.md) for full CLI options across
 
 Evaluates simultaneous light pollution and motion blur by cascading both learned restorers in sequence:
 
-$$\text{Noisy (mb + lp)} \xrightarrow{\texttt{LP-UNet}} \text{Skyglow-Removed RGB} \xrightarrow{\texttt{NAFNet}\text{ (Y channel)}} \text{Restored RGB} \xrightarrow{\texttt{DAOStarFinder}} \text{Detections}$$
+**Noisy (mb + lp) → `LP-UNet` → skyglow-removed RGB → `NAFNet` (Y channel) → restored RGB → `DAOStarFinder` → detections**
 
 ### Quickstart (run from repo root)
 ```bash
@@ -185,9 +185,9 @@ python combined_pipeline/run_combined_pipeline.py \
     --seed 42
 ```
 
-### Summary Results ($N=10$ Doubly Degraded Captures, $185$ Reference Stars)
+### Summary Results (N = 10 Doubly Degraded Captures, 185 Reference Stars)
 
-| Pipeline Stage | Detections | TP | FP | FN | Precision | Recall | $F_1$ |
+| Pipeline Stage | Detections | TP | FP | FN | Precision | Recall | F1 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Noisy (`mb + lp`) | 11 | 11 | 0 | 174 | 1.000 | 0.059 | 0.112 |
 | After `LP-UNet` (`lp_treated`) | 130 | 109 | 21 | 76 | 0.838 | 0.589 | 0.692 |
