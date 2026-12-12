@@ -1,9 +1,9 @@
 """
 parse_and_transform_video_frames.py
 
-Streams all night-sky video captures (.mp4) from raw_data/ (or data/), extracts valid
+Streams all night-sky video captures (.mp4) from data/light_pollution/videos/, extracts valid
 frames, applies Method 5 (Physical Light Pollution Model at optimal scale=0.85),
-and saves the resulting plain JPEG images + metadata CSV into data/.
+and saves the resulting plain JPEG images + metadata CSV into data/light_pollution/lp_fixed_synth/.
 
 Reproducible: videos are read sequentially (no frame seeking, which can be inaccurate
 across OpenCV/ffmpeg builds) and the noise uses a seeded RNG.
@@ -80,7 +80,7 @@ def compute_metrics(im_bgr):
         "sat_pct": round(sat_pct, 3)
     }
 
-def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85, raw_dir="raw_data", seed=0):
+def run_pipeline(data_dir="data/light_pollution/lp_fixed_synth", stride=4, brightness_scale=0.85, raw_dir="data/light_pollution/videos", seed=0):
     video_files = sorted(glob.glob(os.path.join(raw_dir, "*.mp4"))) or sorted(glob.glob(os.path.join(data_dir, "*.mp4")))
     if not video_files:
         print(f"No .mp4 video files found in {raw_dir} or {data_dir}!")
@@ -160,8 +160,8 @@ def run_pipeline(data_dir="data", stride=4, brightness_scale=0.85, raw_dir="raw_
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Parse video frames and apply physical light pollution at scale 0.85.")
-    parser.add_argument("--data_dir", default="data", help="Output directory for JPEGs + metadata CSV")
-    parser.add_argument("--raw_dir", default="raw_data", help="Directory with source .mp4 videos")
+    parser.add_argument("--data_dir", default="data/light_pollution/lp_fixed_synth", help="Output directory for JPEGs + metadata CSV")
+    parser.add_argument("--raw_dir", default="data/light_pollution/videos", help="Directory with source .mp4 videos")
     parser.add_argument("--seed", type=int, default=0, help="Noise RNG seed")
     parser.add_argument("--stride", type=int, default=4, help="Frame sample stride (default: 4)")
     parser.add_argument("--brightness_scale", type=float, default=0.85, help="Brightness scale (default: 0.85)")

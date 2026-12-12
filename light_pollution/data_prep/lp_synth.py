@@ -6,7 +6,7 @@ fly from clean video frames:
 
     I_p = clip( I_clean + B(x, y) + n )          (Eq. 2 of the project report)
 
-The original generator (src/parse_and_transform_video_frames.py) used ONE fixed
+The original generator (light_pollution/data_prep/extract_frames.py) used ONE fixed
 B(x, y) for every frame, so a network could memorize it. Here every sample draws
 new parameters:
 

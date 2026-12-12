@@ -1,12 +1,12 @@
 # Light Pollution Data Generation Pipeline Flowchart
 
-This flowchart illustrates the video frame extraction, quality filtering, physical light pollution injection, and dataset cataloging pipeline implemented in [`src/parse_and_transform_video_frames.py`](file:///home/akshit/ece_253/src/parse_and_transform_video_frames.py).
+This flowchart illustrates the video frame extraction, quality filtering, physical light pollution injection, and dataset cataloging pipeline implemented in [`light_pollution/data_prep/extract_frames.py`](../data_prep/extract_frames.py).
 
 ```mermaid
 flowchart TD
     %% Inputs
     subgraph S1["1. Video Ingestion & Sampling"]
-        A["Input Night-Sky Videos (.mp4) in data/"] --> B["Stream Video Capture (cv2.VideoCapture)"]
+        A["Input Night-Sky Videos (.mp4) in data/light_pollution/videos/"] --> B["Stream Video Capture (cv2.VideoCapture)"]
         B --> C["Sample Frame at interval (stride = 4)"]
     end
 
@@ -59,4 +59,4 @@ flowchart TD
 | **Physical Model** | Urban Light Dome | $\text{Dome}(x, y) = 35.0 \cdot \exp\left(-\left(\frac{(x - 0.55)^2}{2(0.25)^2} + \frac{(y - 1.0)^2}{2(0.35)^2}\right)\right)$. |
 | **Physical Model** | Chromatic Tint | Scales total background by $0.85$ and applies amber/sodium skyglow weights: $\text{BGR} = [0.70, 0.90, 1.15]$. |
 | **Physical Model** | Photon Shot Noise | Injects zero-mean Gaussian noise $\sigma = 1.5$ to simulate elevated sensor photon noise under skyglow. |
-| **Output** | Storage & Logging | Writes JPEG frames (quality 95) and updates [`data/light_polluted_dataset_metadata.csv`](file:///home/akshit/ece_253/data/light_polluted_dataset_metadata.csv). |
+| **Output** | Storage & Logging | Writes JPEG frames (quality 95) into `data/light_pollution/lp_fixed_synth/` and updates `light_polluted_dataset_metadata.csv`. |

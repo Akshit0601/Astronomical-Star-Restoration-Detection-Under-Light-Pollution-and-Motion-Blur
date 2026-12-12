@@ -2,11 +2,11 @@
 run_combined_pipeline.py
 
 Combined astrophotography restoration pipeline:
-  1. Load motion-blurred images from combined_pipeline/og/
-  2. Add synthetic light pollution B(x,y) + noise via src/lp_synth.py -> noisy (mb + lp)
+  1. Load motion-blurred images from data/motion_blur/test_images/
+  2. Add synthetic light pollution B(x,y) + noise via light_pollution/data_prep/lp_synth.py -> noisy (mb + lp)
   3. Run DAOStarFinder on noisy (mb + lp)
-  4. Treat light pollution with LPUNet (train_results/best.pt) -> lp_ml
-  5. Treat motion blur with NAFNet (combined_pipeline/star_deblur_work/runs/nafnet_small/best.pt) -> mb_ml
+  4. Treat light pollution with LPUNet (ckpt/light_pollution/best.pt) -> lp_ml
+  5. Treat motion blur with NAFNet (ckpt/motion_blur/best.pt) -> mb_ml
   6. Run DAOStarFinder on treated (lp_ml + mb_ml)
   7. Save noisy, treated, detection overlays, stacked comparisons, and metadata (CSV + JSON).
 """
@@ -23,15 +23,14 @@ import pandas as pd
 import torch
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-STAR_DEBLUR_ROOT = REPO_ROOT / "combined_pipeline" / "star_deblur_work" / "star_deblur"
-SRC_ROOT = REPO_ROOT / "src"
+MOTION_BLUR_ROOT = REPO_ROOT / "motion_blur"
 
-sys.path.insert(0, str(SRC_ROOT))
-sys.path.insert(0, str(STAR_DEBLUR_ROOT))
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(MOTION_BLUR_ROOT))
 
-from benchmark_star_detector import run_detection  # noqa: E402
-from compare_tophat_unet import load_unet, panel, run_unet, xy  # noqa: E402
-from lp_synth import synthesize  # noqa: E402
+from light_pollution.classical.tophat import run_detection  # noqa: E402
+from light_pollution.infer.compare import load_unet, panel, run_unet, xy  # noqa: E402
+from light_pollution.data_prep.lp_synth import synthesize  # noqa: E402
 
 from data_prep.config import PrepConfig  # noqa: E402
 from infer.engines import NafnetEngine  # noqa: E402
@@ -61,13 +60,10 @@ def _draw_detections(im_bgr, det, color=(0, 255, 255), center_color=(0, 0, 255))
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--input-dir", default=str(REPO_ROOT / "combined_pipeline" / "og"))
-    ap.add_argument("--output-dir", default=str(REPO_ROOT / "combined_pipeline" / "results"))
-    ap.add_argument("--lp-ckpt", default=str(REPO_ROOT / "train_results" / "best.pt"))
-    ap.add_argument(
-        "--mb-ckpt",
-        default=str(REPO_ROOT / "combined_pipeline" / "star_deblur_work" / "runs" / "nafnet_small" / "best.pt"),
-    )
+    ap.add_argument("--input-dir", default=str(REPO_ROOT / "data" / "motion_blur" / "test_images"))
+    ap.add_argument("--output-dir", default=str(REPO_ROOT / "results" / "combined_pipeline"))
+    ap.add_argument("--lp-ckpt", default=str(REPO_ROOT / "ckpt" / "light_pollution" / "best.pt"))
+    ap.add_argument("--mb-ckpt", default=str(REPO_ROOT / "ckpt" / "motion_blur" / "best.pt"))
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--gain", type=float, default=1.0, help="Display gain for comparison panels")
     args = ap.parse_args()

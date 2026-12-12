@@ -1,7 +1,7 @@
 """
 compare_tophat_unet.py
 
-Minimal benchmark: top-hat vs a trained LPUNet checkpoint on N light-polluted frames from data/.
+Minimal benchmark: top-hat vs a trained LPUNet checkpoint on N light-polluted frames from data/light_pollution/lp_fixed_synth/.
 Stars found by DAOStarFinder on each output are matched (3 px) to stars found on the clean frame.
 
 Per image it saves a stacked PNG:
@@ -10,10 +10,10 @@ Per image it saves a stacked PNG:
 
 Outputs in --out: <image_id>_stacked.png, summary.csv
 
-    python src/compare_tophat_unet.py --ckpt train_results/best.pt --n 20
-    python src/compare_tophat_unet.py --ckpt train_results/best.pt --n 20 --split all   # include training frames
-    python src/compare_tophat_unet.py --ckpt train_results/best.pt --real --out comparison/real
-        # real photos (raw_data/WhatsApp Image*.jpeg): no clean frame, panels input | top-hat | U-Net
+    python light_pollution/infer/compare.py --ckpt ckpt/light_pollution/best.pt --n 20
+    python light_pollution/infer/compare.py --ckpt ckpt/light_pollution/best.pt --n 20 --split all   # include training frames
+    python light_pollution/infer/compare.py --ckpt ckpt/light_pollution/best.pt --real --out results/light_pollution/unet/real
+        # real photos (data/light_pollution/test_images/WhatsApp Image*.jpeg): no clean frame, panels input | top-hat | U-Net
 """
 
 import argparse
@@ -25,10 +25,10 @@ import numpy as np
 import pandas as pd
 import torch
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from benchmark_star_detector import treat_light_pollution_tophat, run_detection  # noqa: E402
-from lp_qc import match_sources  # noqa: E402
-from lp_unet import LPUNet  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from light_pollution.classical.tophat import treat_light_pollution_tophat, run_detection  # noqa: E402
+from light_pollution.infer.metrics import match_sources  # noqa: E402
+from light_pollution.ml.unet import LPUNet  # noqa: E402
 
 
 def load_unet(path, device):
@@ -93,15 +93,15 @@ def run_real(args, model, device):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ckpt", default="train_results/best.pt")
-    ap.add_argument("--root", default="datasets/lp_unet", help="dataset dir with images.csv + clean PNGs")
+    ap.add_argument("--ckpt", default="ckpt/light_pollution/best.pt")
+    ap.add_argument("--root", default="data/light_pollution/lp_unet", help="dataset dir with images.csv + clean PNGs")
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--split", default="test", help="test | val | train | all (sample frames from this split)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--gain", type=float, default=3.0, help="display brightness for output panels")
-    ap.add_argument("--out", default="comparison")
+    ap.add_argument("--out", default="results/light_pollution/unet")
     ap.add_argument("--real", action="store_true", help="run on real photos in --real_glob instead")
-    ap.add_argument("--real_glob", default="raw_data/WhatsApp Image*.jpeg")
+    ap.add_argument("--real_glob", default="data/light_pollution/test_images/WhatsApp Image*.jpeg")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -111,7 +111,7 @@ def main():
         return run_real(args, model, device)
 
     img = pd.read_csv(os.path.join(args.root, "images.csv"))
-    img = img[img.fixed_input.astype(str).str.startswith("data/")]
+    img = img[(img.split != "eval_real") & img.clean_file.notna()]
     if args.split != "all":
         img = img[img.split == args.split]
     img = img.sample(n=min(args.n, len(img)), random_state=args.seed).sort_values("image_id")

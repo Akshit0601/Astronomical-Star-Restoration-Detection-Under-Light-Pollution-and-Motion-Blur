@@ -2,7 +2,7 @@
 lp_dataset.py
 
 On-the-fly (input, target) patch pairs for the light-pollution U-Net, built from
-datasets/lp_unet/ (see build_lp_unet_dataset.py):
+data/light_pollution/lp_unet/ (see build_dataset.py):
 
   target     = clean patch (float32 [0,1], CHW, RGB)
   input      = target + randomized synthetic light pollution (lp_synth.py)
@@ -21,8 +21,8 @@ import cv2
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lp_synth import synthesize, LPSynthConfig  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from light_pollution.data_prep.lp_synth import synthesize, LPSynthConfig  # noqa: E402
 
 
 def _to_chw01(im_bgr):
@@ -30,7 +30,7 @@ def _to_chw01(im_bgr):
 
 
 class LPPatchSampler:
-    def __init__(self, root="datasets/lp_unet", split="train", synth_cfg=LPSynthConfig(),
+    def __init__(self, root="data/light_pollution/lp_unet", split="train", synth_cfg=LPSynthConfig(),
                  seed=0, jitter=64, augment=None, cache=True):
         self.root = root
         self.split = split
@@ -89,8 +89,8 @@ class LPPatchSampler:
                 "image_id": r.image_id, "y": y, "x": x}
 
 
-def fixed_test_pairs(root="datasets/lp_unet", split="test"):
-    """Full-frame pairs from the ORIGINAL fixed-B synthetic set (data/*.jpeg) for frames
+def fixed_test_pairs(root="data/light_pollution/lp_unet", split="test"):
+    """Full-frame pairs from the ORIGINAL fixed-B synthetic set (data/light_pollution/lp_fixed_synth/*.jpeg) for frames
     in `split`, so results are comparable with the top-hat benchmark. Yields
     (image_id, input_bgr_u8, clean_bgr_u8)."""
     img = pd.read_csv(os.path.join(root, "images.csv"))
@@ -99,7 +99,7 @@ def fixed_test_pairs(root="datasets/lp_unet", split="test"):
                cv2.imread(os.path.join(root, "images", f"{r.image_id}_clean.png")))
 
 
-def real_eval_images(root="datasets/lp_unet"):
+def real_eval_images(root="data/light_pollution/lp_unet"):
     """Real light-polluted photos (no target). Yields (image_id, input_bgr_u8)."""
     img = pd.read_csv(os.path.join(root, "images.csv"))
     for r in img[img.split == "eval_real"].itertuples():

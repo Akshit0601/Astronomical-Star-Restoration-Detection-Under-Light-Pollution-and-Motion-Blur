@@ -1,11 +1,33 @@
+# Images & videos (no raw/generated imagery or videos on GitHub)
 *.png
+*.PNG
+*.jpg
+*.JPG
 *.jpeg
+*.JPEG
+*.heic
+*.HEIC
+*.tif
+*.tiff
 *.mp4
-.venv/*
-datasets/
-__pycache__/
-runs/
-*.tgz
+*.MP4
+*.mov
+*.MOV
+
+# Checkpoints & model weights
 *.pt
-train_results/
-comparison/
+*.pth
+*.ckpt
+ckpt/
+
+# All datasets (not uploaded to GitHub)
+data/
+
+# Training/eval artifacts & local environment
+.venv/
+__pycache__/
+*.pyc
+*.tgz
+results/light_pollution/unet/
+results/light_pollution/tophat/whatsapp_step_by_step/
+final_report*

@@ -1,4 +1,5 @@
-# Tested locally with Python 3.12 (see README §4 for server setup).
+# Tested with Python 3.10+ (locally Python 3.12)
+# Core scientific & deep learning dependencies (Light Pollution, Motion Blur, Combined Pipeline)
 numpy>=2.0
 opencv-python>=4.9
 pandas>=2.2
@@ -8,3 +9,8 @@ tqdm>=4.66
 astropy>=6.0
 photutils>=2.0
 torch>=2.4
+scikit-image>=0.22
+pillow>=10.0
+optuna
+pillow-heif
+tifffile

@@ -1,7 +1,7 @@
 """
 train_lp_unet.py
 
-Trains LPUNet on on-the-fly synthetic pairs from datasets/lp_unet (src/lp_dataset.py).
+Trains LPUNet on on-the-fly synthetic pairs from data/light_pollution/lp_unet (light_pollution/ml/dataset.py).
 
   mode=background (default): loss = Charbonnier(B_hat, B_true). The true background is
       known exactly for synthetic pairs, and output = input - B_hat.
@@ -17,9 +17,9 @@ Validation (deterministic synthetic val split), all in grey levels (0-255):
 Star detection is NOT used in training; detection metrics are evaluated separately.
 
 Usage:
-  python src/train_lp_unet.py --name bg_base32
-  python src/train_lp_unet.py --name res_base32 --mode residual
-  python src/train_lp_unet.py --name smoke --epochs 1 --steps_per_epoch 20
+  python light_pollution/ml/train.py --name bg_base32
+  python light_pollution/ml/train.py --name res_base32 --mode residual
+  python light_pollution/ml/train.py --name smoke --epochs 1 --steps_per_epoch 20
 """
 
 import os
@@ -35,9 +35,9 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, RandomSampler
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lp_dataset import LPTorchDataset  # noqa: E402
-from lp_unet import LPUNet, count_params  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from light_pollution.ml.dataset import LPTorchDataset  # noqa: E402
+from light_pollution.ml.unet import LPUNet, count_params  # noqa: E402
 
 
 def charbonnier(a, b, eps=1e-3):
@@ -95,8 +95,8 @@ def save_preview(first, path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True)
-    ap.add_argument("--root", default="datasets/lp_unet")
-    ap.add_argument("--runs_dir", default="runs")
+    ap.add_argument("--root", default="data/light_pollution/lp_unet")
+    ap.add_argument("--runs_dir", default="ckpt/light_pollution")
     ap.add_argument("--mode", default="background", choices=["background", "residual"])
     ap.add_argument("--base", type=int, default=32)
     ap.add_argument("--epochs", type=int, default=40)

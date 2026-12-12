@@ -12,10 +12,10 @@ Generates 5-panel stacked comparisons for 20 images:
 [1. raw] - [2. star det_raw] - [3. bg (Top-Hat Open)] - [4. treated (Top-Hat)] - [5. star (det_treated)]
 
 Outputs:
-- results/final_stacked_comparisons/{filename}_stacked.png
-- results/final_benchmark_summary.csv
-- results/final_star_detection_benchmark.png
-- results/FINAL_PIPELINE_REPORT.md
+- results/light_pollution/tophat/final_stacked_comparisons/{filename}_stacked.png
+- results/light_pollution/tophat/final_benchmark_summary.csv
+- results/light_pollution/tophat/final_star_detection_benchmark.png
+- results/light_pollution/tophat/FINAL_PIPELINE_REPORT.md
 """
 
 import os
@@ -192,7 +192,7 @@ def process_and_render_image(img_path, save_stacked_path=None, kernel_size=45):
         "recovery_gain": det_treated["count"] - det_raw["count"]
     }
 
-def run_pipeline(data_dir="data", results_dir="results", total_images=20, kernel_size=45):
+def run_pipeline(data_dir="data/light_pollution/lp_fixed_synth", results_dir="results/light_pollution/tophat", total_images=20, kernel_size=45, real_dir="data/light_pollution/test_images"):
     os.makedirs(results_dir, exist_ok=True)
     stacked_dir = os.path.join(results_dir, "final_stacked_comparisons")
     os.makedirs(stacked_dir, exist_ok=True)
@@ -201,7 +201,9 @@ def run_pipeline(data_dir="data", results_dir="results", total_images=20, kernel
     # All 6 original real photographs + 14 video frames across videos
     photos = sorted(glob.glob(os.path.join(data_dir, "WhatsApp Image*.jpeg")))
     if not photos:
-        photos = sorted(glob.glob(os.path.join("raw_data", "WhatsApp Image*.jpeg"))) or sorted(glob.glob(os.path.join(data_dir, "raw_data", "WhatsApp Image*.jpeg")))
+        photos = (sorted(glob.glob(os.path.join(real_dir, "WhatsApp Image*.jpeg")))
+                  or sorted(glob.glob(os.path.join("raw_data", "WhatsApp Image*.jpeg")))
+                  or sorted(glob.glob(os.path.join(data_dir, "raw_data", "WhatsApp Image*.jpeg"))))
     vid_frames = sorted(glob.glob(os.path.join(data_dir, "lp_frame_*.jpeg")))
     
     selected_images = []
@@ -339,10 +341,10 @@ $$\\textbf{{[ 1. raw ]}} \\longrightarrow \\textbf{{[ 2. star det_raw ]}} \\long
 
 ## 4. Key Artifacts & File Locations
 
-- **20 Stacked 5-Panel Figures**: `results/final_stacked_comparisons/`
-- **Benchmark Summary Spreadsheet**: `results/final_benchmark_summary.csv`
-- **Diagnostic Overview Figure**: `results/final_star_detection_benchmark.png`
-- **Pipeline Implementation Script**: `src/benchmark_star_detector.py`
+- **20 Stacked 5-Panel Figures**: `{results_dir}/final_stacked_comparisons/`
+- **Benchmark Summary Spreadsheet**: `{results_dir}/final_benchmark_summary.csv`
+- **Diagnostic Overview Figure**: `{results_dir}/final_star_detection_benchmark.png`
+- **Pipeline Implementation Script**: `light_pollution/classical/tophat.py`
 """
     report_path = os.path.join(results_dir, "FINAL_PIPELINE_REPORT.md")
     with open(report_path, "w") as f:
@@ -351,10 +353,11 @@ $$\\textbf{{[ 1. raw ]}} \\longrightarrow \\textbf{{[ 2. star det_raw ]}} \\long
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Morphological Top-Hat Treatment & Star Detection Pipeline.")
-    parser.add_argument("--data_dir", default="data", help="Directory containing images")
-    parser.add_argument("--results_dir", default="results", help="Directory for benchmark results")
+    parser.add_argument("--data_dir", default="data/light_pollution/lp_fixed_synth", help="Directory containing synthetic LP frames")
+    parser.add_argument("--real_dir", default="data/light_pollution/test_images", help="Directory containing real night photographs")
+    parser.add_argument("--results_dir", default="results/light_pollution/tophat", help="Directory for benchmark results")
     parser.add_argument("--total_images", type=int, default=20, help="Number of images to process (default: 20)")
     parser.add_argument("--kernel_size", type=int, default=45, help="Structuring element diameter (default: 45)")
     args = parser.parse_args()
     
-    run_pipeline(data_dir=args.data_dir, results_dir=args.results_dir, total_images=args.total_images, kernel_size=args.kernel_size)
+    run_pipeline(data_dir=args.data_dir, results_dir=args.results_dir, total_images=args.total_images, kernel_size=args.kernel_size, real_dir=args.real_dir)

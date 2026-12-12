@@ -1,4 +1,4 @@
-# Star-image motion deblur: tuned TV-RL hybrid + NAFNet
+# Section 2: Star-Image Motion Deblurring (Tuned TV–RL Hybrid + NAFNet)
 
 ```
 common/      psf.py (motion kernels, FFT conv) | synthetic.py (star fields + degradation) | metrics.py | io_utils.py
@@ -8,7 +8,7 @@ data_prep/   build_dataset.py (main) | readers | standardize | quality | video_p
 infer/       deblur.py (main CLI) | prepare | psf_estimate | engines | pipeline | video | selftest
 scripts/     make_pairs.py (preprocessing) | compare.py (benchmark everything)
 ```
-Run everything from the project root: `pip install -r requirements.txt`.
+Run commands below from inside `motion_blur/` (`cd motion_blur`) after installing dependencies from the repository root (`pip install -r ../requirements.txt`) or `pip install -r requirements.txt`.
 
 ## 1. Classical hybrid
 ```
@@ -17,15 +17,15 @@ python -m classical.run_hybrid blurred.png out.png --length 15 --angle 30 --para
 ```
 ## 2. NAFNet
 ```
-python -m ml.train --data synthetic --preset small --iters 60000 --amp --out runs/nafnet_small      # no data needed
-python -m ml.train --data sharp_folder --train-dir data/sharp --preset base --iters 100000 --amp    # your sharp images
+python -m ml.train --data synthetic --preset small --iters 60000 --amp --out ../ckpt/motion_blur      # no data needed
+python -m ml.train --data sharp_folder --train-dir ../data/motion_blur/sharp --preset base --iters 100000 --amp    # your sharp images
 python -m ml.train --data paired --train-blur ... --train-sharp ... --val-blur ... --val-sharp ...
-python -m ml.predict --ckpt runs/nafnet_small/best.pt --input blurred.png --output out/
+python -m ml.predict --ckpt ../ckpt/motion_blur/best.pt --input blurred.png --output ../results/motion_blur/
 ```
 Tip: train on synthetic first, then fine-tune on your real/sharp data (`--resume` with lower `--lr 2e-4`).
 
 ## 3. Compare
-`python -m scripts.compare --params tuned_params.json --ckpt runs/nafnet_small/best.pt --n 50 --save-samples cmp/`
+`python -m scripts.compare --params tuned_params.json --ckpt ../ckpt/motion_blur/best.pt --n 50 --save-samples ../results/motion_blur/cmp/`
 
 ## 0. Build the standardised dataset from your photos + videos
 ```
@@ -50,9 +50,9 @@ Train on it: `python -m ml.train --data prepared --prepared-dir prepared --prese
 
 ## 4. Deblur NEW, unprepared photos / videos
 ```
-python -m infer.selftest [--ckpt runs/nafnet_small/best.pt]       # fabricated blurred photo+video with known truth
-python -m infer.deblur --input new.heic --output results --method ml --ckpt runs/nafnet_small/best.pt
-python -m infer.deblur --input folder_or_clip.mp4 --output results --method both --ckpt ... --params tuned_params.json
+python -m infer.selftest [--ckpt ../ckpt/motion_blur/best.pt]       # fabricated blurred photo+video with known truth
+python -m infer.deblur --input ../data/motion_blur/test_images --output ../results/motion_blur --method ml --ckpt ../ckpt/motion_blur/best.pt
+python -m infer.deblur --input folder_or_clip.mp4 --output ../results/motion_blur --method both --ckpt ... --params tuned_params.json
 ```
 Same standardisation as training (linear light, sky gain, star-size rescale) is applied automatically and undone afterwards.
 Per image you get `<name>_ml.png` / `<name>_classical.png` (16-bit, same encoding/brightness as the input),

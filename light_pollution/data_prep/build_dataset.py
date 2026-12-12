@@ -3,9 +3,9 @@ build_lp_unet_dataset.py  (v2 — clean-frame targets)
 
 Builds the patch index for the light-pollution U-Net:
 
-  target = clean video frame (re-extracted from raw_data/*.mp4)
+  target = clean video frame (re-extracted from data/light_pollution/videos/*.mp4)
   input  = target + RANDOMIZED synthetic light pollution, generated on the fly
-           at training time by src/lp_synth.py (see src/lp_dataset.py)
+           at training time by light_pollution/data_prep/lp_synth.py (see light_pollution/ml/dataset.py)
 
 Because inputs are synthesized on the fly, this script only stores clean frames
 and decides which frames / patches are valid TARGETS. QC therefore checks the
@@ -20,21 +20,18 @@ target, not a pseudo-label:
 
 Evaluation sets recorded in images.csv:
   - val / test   : clean frames; inputs synthesized deterministically (seeded)
-  - fixed_input  : data/*.jpeg (original fixed-B synthetic frames) for the same
+  - fixed_input  : data/light_pollution/lp_fixed_synth/*.jpeg (original fixed-B synthetic frames) for the same
                    frames -> a fixed synthetic test set comparable with earlier results
-  - eval_real    : 6 real WhatsApp photos (no target; full-image detection eval)
+  - eval_real    : 6 real WhatsApp photos (data/light_pollution/test_images/; no target)
 
-The previous approach (top-hat pseudo-labels) is documented in
-doc/lp_dataset_v1_tophat_pseudolabels.md and kept in build_lp_unet_dataset_tophat_v1.py.
-
-Outputs (datasets/lp_unet/):
+Outputs (data/light_pollution/lp_unet/):
   images/<id>_clean.png, images.csv, patches.csv, stars.csv,
   qc_report.md, qc_histograms.png, qc_montage_{accepted,rejected}.png
 
 Usage:
-  python src/build_lp_unet_dataset.py
-  python src/build_lp_unet_dataset.py --limit 20
-  python src/build_lp_unet_dataset.py --refilter --patch_max_bkg_p90 30
+  python light_pollution/data_prep/build_dataset.py
+  python light_pollution/data_prep/build_dataset.py --limit 20
+  python light_pollution/data_prep/build_dataset.py --refilter --patch_max_bkg_p90 30
 """
 
 import os
@@ -54,9 +51,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from tqdm import tqdm
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from benchmark_star_detector import run_detection  # noqa: E402
-from lp_synth import synthesize, LPSynthConfig  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from light_pollution.classical.tophat import run_detection  # noqa: E402
+from light_pollution.data_prep.lp_synth import synthesize, LPSynthConfig  # noqa: E402
 
 warnings.filterwarnings("ignore", module="photutils")
 try:
@@ -264,7 +261,7 @@ def apply_qc(img, pat, cfg):
 def write_report(img, pat, real, cfg, out_root):
     L = ["# Light-Pollution U-Net Dataset (v2) — QC Report", "",
          "Target = clean video frame. Inputs are synthesized on the fly with randomized light "
-         "pollution (`src/lp_synth.py`). QC checks that the *target* is a dark, unsaturated sky.", "",
+         "pollution (`light_pollution/data_prep/lp_synth.py`). QC checks that the *target* is a dark, unsaturated sky.", "",
          "## Frames", "", "| split | total | kept | rejected | mean stars (kept) |", "|---|---|---|---|---|"]
     for s, g in img.groupby("split"):
         L.append(f"| {s} | {len(g)} | {int(g.keep.sum())} | {int((~g.keep).sum())} | "
@@ -385,9 +382,10 @@ def finalize(img, pat, real, cfg, out_root):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data_dir", default="data")
-    ap.add_argument("--raw_dir", default="raw_data")
-    ap.add_argument("--out_dir", default="datasets/lp_unet")
+    ap.add_argument("--data_dir", default="data/light_pollution/lp_fixed_synth")
+    ap.add_argument("--raw_dir", default="data/light_pollution/videos")
+    ap.add_argument("--real_dir", default="data/light_pollution/test_images")
+    ap.add_argument("--out_dir", default="data/light_pollution/lp_unet")
     ap.add_argument("--limit", type=int, default=0, help="process only N evenly spaced frames (smoke test)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--refilter", action="store_true", help="re-apply thresholds to cached metrics only")
@@ -432,7 +430,7 @@ def main():
     pat = pd.DataFrame(pats).sort_values(["image_id", "y", "x"]).reset_index(drop=True)
     pd.DataFrame(stars, columns=["image_id", "x", "y"]).to_csv(os.path.join(out_root, "stars.csv"), index=False)
 
-    photos = sorted(glob.glob(os.path.join(args.raw_dir, "WhatsApp Image*.jp*g")))
+    photos = sorted(glob.glob(os.path.join(args.real_dir, "WhatsApp Image*.jp*g"))) or sorted(glob.glob(os.path.join(args.raw_dir, "WhatsApp Image*.jp*g")))
     real = pd.DataFrame([{"image_id": f"real_photo_{i:02d}", "source": os.path.basename(p), "frame_index": -1,
                           "fixed_input": p, "split": "eval_real", "keep": True, "reject_reason": ""}
                          for i, p in enumerate(photos)])
